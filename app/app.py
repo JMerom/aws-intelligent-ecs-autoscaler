@@ -9,7 +9,6 @@ app = Flask(__name__)
 def hello():
     """
     Simple endpoint to show the app is running.
-    Does a small amount of fake work.
     """
     work = 0
     for _ in range(200_000):
@@ -25,13 +24,12 @@ def hello():
 def stress():
     """
     CPU-intensive endpoint used to trigger ECS auto scaling.
-    It will keep the CPU busy for a few seconds.
+    This version is safer and won't crash the container.
     """
     start = time.time()
 
     work = 0
-    # Increase this number if you need more CPU load
-    for _ in range(50_000_000):
+    for _ in range(5_000_000):  # 10x smaller
         work += random.randint(1, 10)
 
     duration = time.time() - start
@@ -41,7 +39,6 @@ def stress():
         "duration_seconds": round(duration, 2),
         "simulated_work_value": work,
     }
-
 
 if __name__ == "__main__":
     # Flask listens on all interfaces on port 8000 (what ECS is using)
